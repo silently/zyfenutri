@@ -6,6 +6,7 @@
 | **`official/`** | des compositions **officiellement publiées** par des tables nationales, recopiées telles quelles. Trois couples graine → tempeh |
 | **`references.md`** | l'**index numéroté** des sources scientifiques, et la convention pour les citer |
 | **`transformations.md`** | le document de travail : ce qu'on sait de chaque transformation, et ce qui contredit le modèle |
+| **`commercial/`** | des **étiquettes de produits du commerce**, recopiées telles qu'affichées. Un ordre de grandeur, jamais un calage |
 | **`analyses/`** | des **analyses de laboratoire**, s'il en arrive — composition avant / après fermentation |
 
 La différence entre les deux dossiers n'est pas une nuance de rangement : dans

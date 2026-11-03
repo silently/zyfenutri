@@ -1,0 +1,53 @@
+# ══════════════════════════════════════════════════════════════════════════════
+#  Étiquette d'un produit du commerce — tempeh de pois chiche.
+#
+#  ⚠️ CE N'EST NI UNE TABLE OFFICIELLE NI UNE ANALYSE. On ne sait pas si ces
+#  valeurs ont été mesurées ou calculées, ni à partir de quelle graine. Un
+#  ordre de grandeur pour un substrat sans couple dans `refs/official/` ;
+#  jamais une base de calage.
+# ══════════════════════════════════════════════════════════════════════════════
+
+reference: peaceful-delicious-tempeh-pois-chiche
+source: étiquette du produit, recopiée depuis la fiche d'un revendeur
+marque: Peaceful Delicious
+nom_publie: Tempeh de pois chiche
+ean: 4270000413315        # lu dans l'URL du revendeur, non affiché comme tel
+poids_net_g: 200
+ingredients: pois chiche cuits* 99 %, vinaigre d'alcool*, culture (Rhizopus) — *biologique
+url: https://www.monepicerieparis.fr/tofu-tempeh-et-seitan/3475-tempeh-de-pois-chiche-200g-peaceful-delicious-4270000413315.html
+consulte_le: 2026-11-03
+convention_glucides: assimilables   # étiquette INCO
+
+# Pour 100 g de produit, **tels qu'affichés** — aucune conversion, aucun arrondi.
+# Ce que l'étiquette ne donne pas reste vide : ce n'est pas un zéro.
+pour_100g:
+    energie_kj: 652
+    energie_kcal: 155
+    eau_g:
+    cendres_g:
+    proteines_g: 10.9
+    lipides_g: 2.8
+    acides_gras_satures_g: 0.2
+    glucides_assimilables_g: 17.8
+    fibres_g: 7.6
+    sucres_g: 1.2
+    amidon_g:
+    sel_g: 0
+
+notes: |
+  - ⚠️ **Pas de fiche de la graine** : la liste d'ingrédients part de pois
+    chiches *cuits*, sans poids sec ni rendement. Ce n'est pas un couple.
+  - ⚠️ **Valeurs arrondies d'étiquette**, origine inconnue (mesure ou calcul).
+    Pays de fabrication, eau et cendres non indiqués.
+  - Énergie cohérente avec l'annexe XIV : 2,8 × 37 + 17,8 × 17 + 7,6 × 8
+    + 10,9 × 17 = 652,3 kJ ✅
+  - Matière sèche estimée ≈ 40 g (macros + fibres, cendres non comptées), soit
+    environ 60 % d'eau.
+  - Comparaison faite le 2026-11-03, **à titre d'exercice** : avec une fiche
+    de pois chiche sec supposée (lipides 6, AGS 0,6, glucides assimilables 46,
+    sucres 2,6, fibres 13,3, protéines 21), cuisson 30 min, fermentation 36 h,
+    le moteur retrouve l'étiquette à `yield: 1.75` à 0,6 g près au plus
+    (660 kJ). La fiche supposée et le rendement sont deux réglages libres :
+    cela montre une compatibilité, pas une validation.
+  - AGS à 7 % des lipides : bas pour un pois chiche, à garder en tête avant
+    d'en tirer quoi que ce soit.
