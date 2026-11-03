@@ -240,6 +240,10 @@ Nouvelle-Zélande, Norvège) qui servent à caler les coefficients.
 > ses `notes`. Une donnée de référence dont on tait les faiblesses n'en est pas
 > une.
 
+`refs/commercial/` recopie des étiquettes de produits du commerce (un tempeh de
+pois chiche pour l'instant) : un ordre de grandeur pour les substrats sans
+couple officiel, jamais une base de calage.
+
 `refs/analyses/` accueille des analyses de laboratoire, s'il en arrive.
 
 ```bash

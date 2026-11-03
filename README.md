@@ -241,6 +241,10 @@ Norway) used to calibrate the coefficients.
 > its `notes`. Reference data whose weaknesses are kept quiet is not reference
 > data.
 
+`refs/commercial/` copies the labels of products on sale (one chickpea tempeh
+for now): an order of magnitude for substrates with no official pair, never a
+calibration basis.
+
 `refs/analyses/` is for laboratory analyses, should any arrive.
 
 ```bash
