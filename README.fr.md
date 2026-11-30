@@ -134,6 +134,12 @@ label:                     # les mêmes, telles qu'elles s'écrivent
   protein: 20 g
   salt: < 0,01 g
 
+claims:                    # les allégations permises, marge comprise
+  source_of_protein: true
+  high_protein: true
+  source_of_fibre: false    # 4,2 g: sous 5 g, une fois la tolérance ôtée
+  high_fibre: false
+
 steps:                     # la fiche de calcul, à montrer si on la conteste
   - "Apport de chaque intrant : masse pesée × composition pour 100 g (3 intrants)"
   - "Soja : Dépelliculage → Trempage et rinçage (une nuit) → Cuisson 30 min (égouttage compris) → Fermentation 36 h"
@@ -141,11 +147,28 @@ steps:                     # la fiche de calcul, à montrer si on la conteste
   - "Vinaigre de cidre : tel quel"
   - "Ramené à 100 g de produit fini : ÷ 1810 g de tempeh, donnés par les facteurs de rendement"
   - "Énergie calculée depuis les macros (annexe XIV), jamais recopiée"
+  - "Allégations permises (règlement (CE) 1924/2006), la valeur abaissée de sa tolérance : riche en protéines"
+  - "Seuil atteint mais dans la marge de tolérance, à confirmer par une analyse : source de fibres"
 
 missing: []                # ce qui empêche d'étiqueter, en clair — ici, rien
 warnings: []               # ce qui n'empêche pas, mais mérite un œil
 coefficients: {...}        # chaque coefficient des transformations ; null = lacune
 ```
+
+`claims` applique l'annexe du règlement (CE) 1924/2006 : les protéines sont
+une *source* à partir de 12 % de l'énergie, *riche* à partir de 20 % ; les
+fibres une *source* à partir de 3 g pour 100 g (ou 1,5 g pour 100 kcal),
+*riche* à partir de 6 g (ou 3 g pour 100 kcal).
+
+⚠️ **Avec la marge de tolérance — une prudence, pas une exigence du
+règlement.** Une allégation n'est `true` que si elle tient encore une fois la
+valeur **abaissée de sa tolérance** (± 2 g sous 10 g, ± 20 % de 10 à 40 g ;
+tableau 1 du guide de la Commission de décembre 2012, sans valeur juridique) :
+au contrôle, une allégation tout juste au seuil tombe dès que la mesure passe
+sous le seuil, au-delà de l'incertitude de mesure. « Riche en fibres » demande donc **8 g** pour 100 g, et
+« source de fibres » **5 g**. Sinon c'est `false`, valeur inconnue comprise, et
+`steps` nomme celles dont le seuil est atteint mais dans la marge. Détail et
+sources : `refs/methode.md`, § 1.5.
 
 ## Ce que le moteur fait
 

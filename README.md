@@ -139,6 +139,12 @@ label:                     # the same, as they are written
   protein: 20 g
   salt: < 0,01 g
 
+claims:                    # the nutrition claims the values allow, margin kept
+  source_of_protein: true
+  high_protein: true
+  source_of_fibre: false    # 4.2 g: under 5 g once the tolerance is off
+  high_fibre: false
+
 steps:                     # the calculation sheet, in French, to show when challenged
   - "Apport de chaque intrant : masse pesée × composition pour 100 g (3 intrants)"
   - "Soybeans : Dépelliculage → Trempage et rinçage (une nuit) → Cuisson 30 min (égouttage compris) → Fermentation 36 h"
@@ -146,11 +152,28 @@ steps:                     # the calculation sheet, in French, to show when chal
   - "Cider vinegar : tel quel"
   - "Ramené à 100 g de produit fini : ÷ 1810 g de tempeh, donnés par les facteurs de rendement"
   - "Énergie calculée depuis les macros (annexe XIV), jamais recopiée"
+  - "Allégations permises (règlement (CE) 1924/2006), la valeur abaissée de sa tolérance : riche en protéines"
+  - "Seuil atteint mais dans la marge de tolérance, à confirmer par une analyse : source de fibres"
 
 missing: []                # what stands in the way of a label — here, nothing
 warnings: []               # what does not stand in the way, but deserves a look
 coefficients: {...}        # every coefficient of the transforms; null = gap
 ```
+
+`claims` applies the annex of Regulation (EC) 1924/2006: protein is a
+*source* from 12 % of the energy and *high* from 20 %; fibre is a *source*
+from 3 g per 100 g (or 1.5 g per 100 kcal) and *high* from 6 g (or 3 g per
+100 kcal).
+
+⚠️ **With the tolerance margin — a precaution, not a requirement of the
+regulation.** A claim is `true` only if it still holds once the value is
+**lowered by its tolerance** (± 2 g under 10 g, ± 20 % from 10 to 40 g; table 1
+of the Commission's December 2012 guidance, which has no legal force): at an
+inspection, a claim right at the threshold falls as soon as the measurement
+drops below it, beyond the measurement uncertainty. "Riche en fibres" therefore needs **8 g** per 100 g,
+and "source de fibres" **5 g**. Otherwise it is `false`, unknown values
+included, and `steps` names those whose threshold is reached but inside the
+margin. Details and sources: `refs/methode.md`, § 1.5.
 
 ## What the engine does
 
