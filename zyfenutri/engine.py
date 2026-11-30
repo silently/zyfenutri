@@ -18,7 +18,7 @@ from collections.abc import Callable
 
 from zyfenutri import transforms as tf
 from zyfenutri.checks import ADDITIVE, MASS_BALANCE_SUSPECT_G, mass_balance
-from zyfenutri.label import declared_label, energy
+from zyfenutri.label import CLAIMS, claims, declared_label, energy
 from zyfenutri.nutrients import NUTRIENTS, SUBSET_OF, NutritionFacts
 from zyfenutri.recipe import Ingredient, Recipe
 
@@ -193,17 +193,19 @@ def compute(document: dict) -> dict:
         "complete": bool(counted) and bool(product_mass) and not missing,
         "per_100g": per_100g_full,
         "label": declared_label(exact_full),
+        "claims": (allowed := claims(exact_full)),
         "dry_matter_g": balance,
         "ingredients": lines,
         "missing": missing,
         "warnings": warnings,
-        "steps": _steps(recipe, product_mass, per_100g),
+        "steps": _steps(recipe, product_mass, per_100g, allowed, exact_full),
         "coefficients": _plain(tf.COEFFICIENTS),
     }
 
 
 def _steps(recipe: Recipe, product_mass: float | None,
-           per_100g: dict[str, float | None]) -> list[str]:
+           per_100g: dict[str, float | None], allowed: dict[str, bool],
+           exact: dict[str, float | None]) -> list[str]:
     """The chain, spelled out. This is the sheet one shows when challenged."""
     n = len(recipe.ingredients)
     out = [f"Apport de chaque intrant : masse pesée × composition pour 100 g "
@@ -215,7 +217,25 @@ def _steps(recipe: Recipe, product_mass: float | None,
         out.append(f"Ramené à 100 g de produit fini : ÷ {product_mass:g} g de tempeh, "
                    "donnés par les facteurs de rendement")
         out.append("Énergie calculée depuis les macros (annexe XIV), jamais recopiée")
+        out.extend(_claim_steps(allowed, claims(exact, margin=False)))
     if any(v is None for v in per_100g.values()):
         out.append("Une valeur inconnue d'un intrant ou d'une transformation rend la valeur "
                    "du produit inconnue : elle n'est jamais remplacée par un zéro")
+    return out
+
+
+def _strongest(allowed: dict[str, bool]) -> list[str]:
+    """A "riche" claim says all a "source" one would: name only the stronger."""
+    return [n for n in CLAIMS if allowed[n]
+            and not (n.startswith("source_of_") and allowed[n.replace("source_of_", "high_")])]
+
+
+def _claim_steps(allowed: dict[str, bool], at_threshold: dict[str, bool]) -> list[str]:
+    said = _strongest(allowed)
+    out = ["Allégations permises (règlement (CE) 1924/2006), la valeur abaissée de sa "
+           "tolérance : " + (", ".join(CLAIMS[n] for n in said).lower() if said else "aucune")]
+    close = [n for n in _strongest(at_threshold) if not allowed[n]]
+    if close:
+        out.append("Seuil atteint mais dans la marge de tolérance, à confirmer par une analyse : "
+                   + ", ".join(CLAIMS[n] for n in close).lower())
     return out

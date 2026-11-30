@@ -345,3 +345,27 @@ def test_a_fully_described_soy_tempeh_can_be_labelled():
 def test_a_gap_is_spelled_out_in_the_steps():
     result = one_substrate(tempeh_g=2000, fermentation_hours=60)
     assert "jamais remplacée par un zéro" in " ".join(result["steps"])
+
+
+def test_the_claims_the_values_allow_are_returned():
+    result = one_substrate(tempeh_g=2000)
+    assert result["claims"] == {"source_of_protein": True, "high_protein": True,
+                                "source_of_fibre": True, "high_fibre": True}
+    assert "riche en protéines, riche en fibres" in " ".join(result["steps"])
+
+
+def test_a_claim_inside_the_margin_is_refused_and_said_so():
+    # 1 kg of a sheet at 13 g of fibre, into 2 kg of tempeh: about 6 g / 100 g.
+    result = compute({**PROCESS, "ingredients": [
+        {"name": "Soja", "role": "substrate", "weight_g": 1000, "yield": 2.0,
+         "per_100g": {**SOY, "fibre": 13.0}}]})
+    fibre = result["per_100g"]["fibre"]
+    assert 6.0 <= fibre < 8.0
+    assert result["claims"]["high_fibre"] is False and result["claims"]["source_of_fibre"] is True
+    assert "dans la marge de tolérance, à confirmer par une analyse : riche en fibres" in \
+        " ".join(result["steps"])
+
+
+def test_an_unknown_product_allows_no_claim():
+    result = one_substrate(tempeh_g=2000, fermentation_hours=None)
+    assert set(result["claims"].values()) == {False}

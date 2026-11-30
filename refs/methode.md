@@ -108,6 +108,78 @@ locaux). **Mais :**
 **Conclusion pratique** : l'exemption ne dispense pas de savoir calculer. Elle enlève la
 contrainte, pas l'intérêt.
 
+### 1.5 Les allégations « source de » et « riche en »
+
+Le **règlement (CE) n° 1924/2006**, dans son **annexe**, fixe les conditions des allégations
+nutritionnelles. `zyfenutri` en juge quatre, et les rend sous `claims` :
+
+| Allégation | Condition |
+|---|---|
+| **Source de protéines** | les protéines apportent **au moins 12 %** de la valeur énergétique |
+| **Riche en protéines** | les protéines apportent **au moins 20 %** de la valeur énergétique |
+| **Source de fibres** | **au moins 3 g** de fibres pour 100 g, **ou** au moins 1,5 g pour 100 kcal |
+| **Riche en fibres** | **au moins 6 g** de fibres pour 100 g, **ou** au moins 3 g pour 100 kcal |
+
+⚠️ **Ce que le droit exige, et ce que `zyfenutri` y ajoute.** Ce sont deux choses distinctes :
+
+1. **Le règlement** ne demande que d'atteindre le seuil : un produit qui contient réellement
+   6,3 g de fibres pour 100 g peut se dire « riche en fibres ».
+2. **Le contrôle** suit le guide des tolérances de décembre 2012 (voir § 2), qui **n'a pas de
+   valeur juridique** mais que les autorités appliquent. Son **point 5** juge une allégation plus
+   sévèrement qu'une simple valeur :
+   - si la valeur déclarée, **diminuée de sa tolérance du tableau 1**, reste au-dessus du seuil,
+     les tolérances ordinaires s'appliquent (**point 5.2**) ;
+   - sinon, la tolérance se calcule **depuis le seuil lui-même**, et vers le bas il ne reste que
+     l'**incertitude de mesure** du laboratoire (**point 5.3**, tableau 3, « côté 2 de la
+     tolérance ») : la valeur mesurée, augmentée de cette incertitude, doit atteindre le seuil ;
+   - une allégation qui annonce elle-même une teneur (« riche en fibres, 12 g ») est jugée sur
+     cette teneur, avec la même rigueur (**point 5.4**, renvoi au **point 5.1** ; **exemple 7**).
+3. **Le choix de `zyfenutri`**, qui n'est imposé par **aucun texte** : se placer d'office dans le
+   cas du point 5.2.
+
+Pourquoi ce choix : avec 6,3 g déclarés, la déclaration « 6,3 g » tolère une mesure jusqu'à 4,3 g,
+mais l'allégation tombe dès que la mesure, incertitude comprise, passe sous 6 g. L'incertitude de
+mesure est celle de l'analyse ; elle ne couvre rien de l'écart propre à un **calcul**, qui s'y
+ajoute. Une valeur calculée juste au-dessus du seuil n'a donc pas de marge. D'où la règle :
+
+> **Une allégation n'est permise (`true`) que si elle tient encore une fois les protéines et les
+> fibres abaissées de leur tolérance du tableau 1.** C'est une **prudence**, plus stricte que le
+> règlement : un `false` ne veut pas dire que l'allégation est illégale, mais que le calcul seul
+> ne suffit pas à la défendre. `steps` nomme ces cas-là (« seuil atteint mais dans la marge »).
+
+Ce que ça donne, pour 100 g de produit :
+
+| Allégation | Seuil du règlement | `true` à partir de |
+|---|---|---|
+| **Source de fibres** | 3 g | **5 g** (5 − 2) ; ou (fibres − 2 g) ≥ 1,5 g pour 100 kcal |
+| **Riche en fibres** | 6 g | **8 g** (8 − 2) ; ou (fibres − 2 g) ≥ 3 g pour 100 kcal |
+| **Source de protéines** | 12 % de l'énergie | protéines abaissées de leur tolérance : ≥ 12 % |
+| **Riche en protéines** | 20 % de l'énergie | protéines abaissées de leur tolérance : ≥ 20 % |
+
+La tolérance est celle de la valeur : ± 2 g sous 10 g, ± 20 % de 10 à 40 g, ± 8 g au-delà. Un
+tempeh à 20 g de protéines est jugé sur 16 g ; à 190 kcal, il en tire encore 34 % de son énergie,
+loin des 20 %. Le critère pour 100 kcal peut faire passer un produit peu énergétique sous 8 g de
+fibres : à 190 kcal, il faut 7,7 g.
+
+Comment le moteur les applique, par ailleurs :
+
+- la part des protéines vaut **4 × protéines ÷ kcal**, avec les coefficients de l'annexe XIV et
+  l'énergie en kcal, l'unité où l'annexe fixe aussi la condition des fibres ; l'énergie n'est pas
+  abaissée avec la valeur, ce qui rend les deux critères pour 100 kcal un peu plus stricts ;
+- elles se jugent sur les **valeurs exactes**, jamais sur les valeurs arrondies ;
+- la réponse est **`true` ou `false`**, rien d'autre : une allégation que rien ne permet d'étayer
+  n'est pas permise, et une valeur inconnue rend donc l'allégation `false` — `missing` dit
+  pourquoi ; une fiche à 9 g de fibres pour 100 g reste « riche en fibres » sans connaître son
+  énergie ;
+- un produit « riche en » remplit forcément la condition de « source de » ; la fiche de calcul
+  (`steps`) ne cite que la plus forte, et nomme à part celles dont le **seuil est atteint mais
+  dans la marge** : celles-là demandent une analyse de laboratoire avant d'aller sur un emballage.
+
+⚠️ **Une allégation rend la déclaration nutritionnelle obligatoire** (§ 1.4). Et comme toute
+valeur de ce document, celle-ci est une **estimation** : la marge protège contre la dispersion
+d'une analyse, pas contre un coefficient faux. Sur un produit qui se vend sur son allégation, une
+analyse reste la vraie preuve.
+
 ---
 
 ## 2. Les tolérances — non, ce n'est pas « ±20 % » partout
@@ -662,6 +734,10 @@ Les sources scientifiques des transformations sont numérotées dans
   <https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:02011R1169-20180101>
   *(article 30 : contenu obligatoire ; article 31 § 4 : méthodes d'établissement ; annexe V
   point 19 : exemption ; annexe XIV : coefficients de conversion)*
+- Règlement (CE) n° 1924/2006, allégations nutritionnelles et de santé —
+  <https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32006R1924>
+  *(annexe : conditions de « source de protéines », « riche en protéines », « source de fibres »,
+  « riche en fibres »)*
 - Synthèse officielle « Déclaration nutritionnelle » (Your Europe / Commission) —
   <https://europa.eu/youreurope/business/product-requirements/food-labelling/nutrition-declaration/index_fr.htm>
 
@@ -671,7 +747,8 @@ Les sources scientifiques des transformations sont numérotées dans
   autorités compétentes… fixation de tolérances pour les valeurs nutritionnelles déclarées sur les
   étiquettes* (version française) —
   <https://food.ec.europa.eu/system/files/2021-11/labelling_nutrition-vitamins_minerals-guidance_tolerances_1212_fr.pdf>
-  *(tableau 1 : tolérances ; point 6 et tableau 4 : arrondis)*
+  *(tableau 1 : tolérances ; point 5 et tableau 3 : allégations ; point 6 et tableau 4 :
+  arrondis)*
 - Page « Nutrition labelling » de la Commission (point d'entrée, tableau de synthèse) —
   <https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation/nutrition-labelling_en>
 

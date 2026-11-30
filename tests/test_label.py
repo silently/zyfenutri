@@ -5,7 +5,7 @@ They are not opinions, and a failure here means the label would be wrong.
 """
 import pytest
 
-from zyfenutri import declared, declared_label, energy, tolerance
+from zyfenutri import claims, declared, declared_label, energy, tolerance
 from zyfenutri.label import SALT_DECLARED_MENTION, SALT_NEGLIGIBLE_G
 
 SHEET = {"fat": 10.0, "carbs": 5.0, "protein": 20.0, "fibre": 6.0}
@@ -109,3 +109,67 @@ def test_tolerance_is_not_twenty_percent_everywhere(name, value, expected):
     """The point of table 1: under the thresholds an ABSOLUTE margin applies,
     often much wider. A "30 % error" says nothing until you know on what."""
     assert tolerance(name, value) == pytest.approx(expected)
+
+
+# --- Nutrition claims: annex of Regulation (EC) 1924/2006 ---------------------
+# Judged with the margin by default: the value lowered by its table 1
+# tolerance must still reach the threshold (tolerance guidance, point 5.3).
+
+def at_threshold(**values):
+    return claims(values, margin=False)
+
+
+def test_protein_claims_follow_the_share_of_energy():
+    # 4 x 20 g = 80 kcal of 400 kcal: 20 %, exactly the "riche" threshold.
+    rich = at_threshold(protein=20.0, fibre=0.0, energy_kcal=400.0)
+    assert rich["high_protein"] is True and rich["source_of_protein"] is True
+    # 4 x 12 g = 48 kcal of 400 kcal: 12 %, a source but not rich.
+    source = at_threshold(protein=12.0, fibre=0.0, energy_kcal=400.0)
+    assert source["source_of_protein"] is True and source["high_protein"] is False
+    assert at_threshold(protein=11.9, fibre=0.0, energy_kcal=400.0)["source_of_protein"] is False
+
+
+@pytest.mark.parametrize("fibre, kcal, source, rich", [
+    (3.0, 400.0, True, False),     # 3 g / 100 g
+    (6.0, 400.0, True, True),      # 6 g / 100 g
+    (2.0, 100.0, True, False),     # under 3 g / 100 g, but 2 g / 100 kcal
+    (4.0, 120.0, True, True),      # under 6 g / 100 g, but 3,3 g / 100 kcal
+    (2.9, 400.0, False, False),
+])
+def test_fibre_claims_take_either_basis(fibre, kcal, source, rich):
+    allowed = at_threshold(protein=0.0, fibre=fibre, energy_kcal=kcal)
+    assert (allowed["source_of_fibre"], allowed["high_fibre"]) == (source, rich)
+
+
+@pytest.mark.parametrize("fibre, source, rich", [
+    (6.3, True, False),            # 6,3 - 2 = 4,3 g: a source, not rich
+    (7.9, True, False),
+    (8.0, True, True),             # 8 - 2 = 6 g: rich from 8 g on
+    (4.9, False, False),
+    (5.0, True, False),            # 5 - 2 = 3 g: a source from 5 g on
+])
+def test_the_margin_takes_the_tolerance_off_first(fibre, source, rich):
+    allowed = claims({"protein": 0.0, "fibre": fibre, "energy_kcal": 400.0})
+    assert (allowed["source_of_fibre"], allowed["high_fibre"]) == (source, rich)
+
+
+def test_the_margin_applies_to_the_protein_share_too():
+    # 20 g is 20 % of 400 kcal, but 20 - 20 % = 16 g is only 16 %.
+    allowed = claims({"protein": 20.0, "fibre": 0.0, "energy_kcal": 400.0})
+    assert allowed["high_protein"] is False and allowed["source_of_protein"] is True
+
+
+def test_claims_are_judged_on_the_exact_value():
+    # 2,96 g prints "3,0 g", but is not 3 g: no claim on a rounded value.
+    assert at_threshold(protein=0.0, fibre=2.96, energy_kcal=400.0)["source_of_fibre"] is False
+
+
+def test_energy_is_computed_when_not_given():
+    assert claims(SHEET) == claims({**SHEET, "energy_kcal": energy(SHEET)[1]})
+
+
+def test_an_unknown_value_allows_no_claim_it_would_need():
+    assert claims({"protein": None, "fibre": 9.0, "carbs": 5.0, "fat": 1.0}) == {
+        "source_of_protein": False, "high_protein": False,
+        "source_of_fibre": True, "high_fibre": True}   # 9 g / 100 g needs no energy
+    assert set(claims({}).values()) == {False}
