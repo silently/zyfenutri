@@ -382,6 +382,21 @@ cuire sans tremper (grains concassés), tremper à chaud, cuire à la vapeur.
   il faut une source qui mesure les sucres et les minéraux, pas les seuls
   oligosaccharides : [4], [5].
 
+**Le départ à l'eau froide : pas de réglage, et pourquoi**
+
+`cooking_minutes` est la durée **à ébullition**. Un départ à l'eau froide
+ajoute une montée en température pendant laquelle le lessivage continue,
+plus lentement. Aucune source lue ne compare départ à froid et départ à
+chaud. Le modèle borne l'effet : compter 10 min de chauffe comme si elles
+étaient à ébullition (ce qui le surestime) fait passer, sur 30 min, les
+sucres conservés de 65,8 à 62,0 % et les protéines de 93,8 à 93,1 % ; sur le
+tempeh de l'exemple des README, 1,36 → 1,28 g de sucres et 19,6 → 19,5 g de
+protéines. C'est sous l'arrondi de l'étiquette, loin des tolérances, et
+bien en deçà de l'incertitude de τ = 20 min, qui est elle-même une hypothèse.
+Le moteur ne change donc pas. Qui veut rester prudent ajoute la moitié du
+temps de chauffe à `cooking_minutes`, à peu près le temps passé au-dessus de
+60 à 70 °C. À rouvrir si une source mesure la différence.
+
 ---
 
 ## 5. Fermentation
